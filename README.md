@@ -1,51 +1,68 @@
-# CSIT314 Interior Design Platform — Cross-platform Starter
+# Forma — Interior Design Platform
 
-**适用：macOS + Windows｜Java 17｜Spring Boot｜React + Vite｜H2｜BCE**
+**CSIT314 Software Development Methodologies | Team Error404**
 
-> **重要：这是团队公共基础框架，不是48个User Stories的最终实现。** 当前真正实现并可通过前后端访问的示例功能是 **View IDP Category（列表及详情）**。其他功能需要组员继续开发。此仓库由示例代码构成，不能代替真实的Scrum、TDD和CI/CD过程证据。
+Forma is a web application for managing interior design projects and connecting customers with interior design studios. The application was developed as a CSIT314 group project using a Java Spring Boot backend, a React frontend, and an H2 database.
 
-## 1. 你能看到什么？
+## 1. Main Features
 
-打开网页后，页面从后端 `/api/categories` 读取 H2 数据库中的示例分类，并支持搜索及点击查看详情。浏览器访问的是前端，数据不是硬编码在React组件中的。
+The codebase includes the following functional areas:
 
-```
-Browser → React (frontend) → HTTP /api/categories
-                            ↓
-                Boundary: ViewIDPCategoryPage
-                            ↓
-                Control: ViewIDPCategoryController
-                            ↓
-                Repository: IDPCategoryRepository
-                            ↓
-                Entity: IDPCategory → H2 Database
-```
+- **User Administration:** User profiles, accounts, and account status management.
+- **Company Management:** Management of interior design company information.
+- **Interior Design Project (IDP) Management:** Creation, viewing, updating, searching, and deletion of current and completed projects.
+- **Customer Functions:** Discovering and viewing projects, searching available designs, and saving projects to a personal shortlist.
+- **Interest Tracking:** Recording and viewing project-detail visits and active shortlist counts.
+- **Platform Management:** Managing IDP categories and generating daily, weekly, and monthly activity reports, with CSV export available on the reporting page.
+- **Authentication:** Login and logout flows for the application's user roles.
 
-## 2. 推荐：Mac/Windows 使用 Docker Desktop（一条命令）
+For user-story definitions, implementation evidence, test results, and design diagrams, consult the team's final report. The presence of a feature in this overview is not a claim that every user story has been independently verified.
 
-**要求：** 安装并启动 Docker Desktop，首次运行需要网络下载镜像和依赖。
+## 2. Technology Stack
 
-在本项目根目录运行：
+| Layer | Technology |
+| --- | --- |
+| Frontend | React 18, Vite 5, JavaScript, CSS |
+| Backend | Java 17, Spring Boot 3.3, Spring Web, Spring Data JPA |
+| Database | H2 (file-backed database for local development and demonstration) |
+| Build and tests | Maven, npm, JUnit / Spring Boot Test, Node test runner |
+| Containers | Docker, Docker Compose, Nginx |
+| CI/CD configuration | GitHub Actions |
+
+The Java backend uses an object-oriented design with Boundary, Controller/Control, Entity, and Repository classes, following the course's BCE-oriented approach.
+
+## 3. Quick Start with Docker
+
+**Prerequisite:** Docker Desktop running on macOS or Windows. Internet access may be required the first time images and dependencies are downloaded.
+
+From the project root directory, run:
 
 ```bash
 docker compose up --build
 ```
 
-浏览器打开 **http://localhost:3000**。后端API可在 **http://localhost:8080/api/categories** 检查。
+Open the web application at **http://localhost:3000**. The backend runs on port **8080**; for example, **http://localhost:8080/api/categories**.
 
-停止：`Ctrl+C`；关闭容器：`docker compose down`。默认数据库保存在Docker卷中，`docker compose down -v` **会删除该数据库卷**。
+Stop the running application with `Ctrl+C`, or remove containers with:
 
-## 3. 不使用Docker：Mac/Windows 本地运行
+```bash
+docker compose down
+```
 
-**安装：** JDK 17、Maven 3.9+、Node.js 20（推荐20 LTS）和npm。首次安装依赖需要网络。不要将Maven的`target/`或Node的`node_modules/`提交到GitHub。
+The Docker setup stores the H2 database in a named volume. **Do not run `docker compose down -v` unless you intend to delete that stored database volume.**
 
-在第一个终端：
+## 4. Run Locally Without Docker
+
+**Prerequisites:** JDK 17, Maven 3.9 or later, Node.js 20 or later, and npm.
+
+Open a terminal in the repository root, then start the backend:
 
 ```bash
 cd backend
 mvn spring-boot:run
 ```
 
-在第二个终端：
+In a **second terminal**, also starting from the repository root, run:
 
 ```bash
 cd frontend
@@ -53,18 +70,20 @@ npm install
 npm run dev
 ```
 
-访问 **http://localhost:5173**。Vite开发代理会将`/api`请求转发到`http://localhost:8080`，因此无需在React里写死服务器地址。
+Open **http://localhost:5173** in your browser. Vite forwards development requests under `/api` to the backend on **http://localhost:8080**.
 
-Windows PowerShell和Mac Terminal均可使用以上命令。`cd`要从项目根目录开始执行；也可用VS Code分别打开两个终端。
+The local H2 file database is configured under `backend/data/` when the backend is started from the `backend` directory. The application configuration includes demonstration seed data for coursework use.
 
-**后端H2文件数据库**默认存放在`backend/data/`。第一次启动会自动创建一些示例分类；后续启动不会重复插入。仅用于课程开发演示，不适合真实生产数据。
+## 5. Run Tests and Build the Frontend
 
-## 4. 运行测试
+Run backend tests from the project root:
 
 ```bash
 cd backend
 mvn test
 ```
+
+Run frontend tests and produce a production build from the project root:
 
 ```bash
 cd frontend
@@ -73,47 +92,35 @@ npm test
 npm run build
 ```
 
-GitHub Actions在推送和Pull Request时执行对应测试/构建。首次 `npm install` 后建议把生成的 `package-lock.json` 提交到仓库，再将团队和CI的安装命令统一改为 `npm ci`，使依赖可复现。`delivery.yml`在推送版本tag时发布Docker镜像到GitHub Container Registry；**发布镜像不等于已经完成线上部署**，课程要求的部署过程及证据仍需真实完成。
+These are the commands configured or supported by the repository. **Test success should be established by running them in the target environment; it is not asserted here.**
 
-## 5. 六人开发原则
+## 6. CI/CD
 
-- **只有一个仓库、一个后端、一个前端、一个共享数据模型**；不要各自复制一个项目。
-- 每人从`main`创建分支：`feature/member1-auth`、`feature/member6-category`等。
-- 新功能先在`docs/api-contract.md`登记接口，再实现Boundary → Controller → Entity/Repository → Frontend。
-- 不得重复定义共享实体（例如`User`、`IDP`）；修改共享字段先与团队确认。
-- 每个Story应有Task、测试、UML和可追踪的提交记录；提交PR后再合并。
-- **真实**保留Sprint、会议纪要、TDD Red/Green/Refactor、CI/CD及Demo截图。
+The repository includes GitHub Actions workflows:
 
-请依次阅读：
+- `.github/workflows/ci.yml` — verifies the Java backend and tests/builds the React frontend on pushes and pull requests targeting `main`.
+- `.github/workflows/delivery.yml` — verifies the application and builds/publishes versioned container images to GitHub Container Registry when a `v*` tag is pushed.
 
-1. `docs/architecture.md` — BCE代码映射与数据流
-2. `docs/team-plan.md` — 六人模块分工、共享实体归属
-3. `docs/api-contract.md` — 接口约定
-4. `docs/database-design.md` — 已实现和规划的数据结构
-5. `docs/assignment-checklist.md` — 按作业PDF检查提交材料
-6. `docs/workflow-and-evidence.md` — Git、TDD、Scrum、CI/CD证据
-7. `docs/feature-task-template.md` — 每个User Story可复制的任务清单
-8. `docs/troubleshooting.md` — Mac/Windows常见问题
+Publishing images is not the same as deploying them to a production hosting environment. Refer to the final report for actual project CI/CD evidence.
 
-## 6. 环境和限制
+## 7. Project Structure
 
-- 课程PDF要求至少Backend/Middleware采用面向对象设计，并使用BCE；**并没有指定必须Spring Boot、React或H2**。
-- 当前示例没有用户认证、授权、收藏、报表、图片上传、生产级数据迁移或完整48个故事。
-- 示例使用`ddl-auto: update`，适合初期开发；正式部署需要数据库迁移、权限控制、输入校验、备份及安全配置。
-- API和实体类命名以本仓库为起点，实际提交前需与组内最终UML保持一致。
-- 如果`3000`、`5173`或`8080`端口被占用，先关闭占用程序或修改对应端口配置。
-
-## 7. 代码目录
-
-```
-frontend/                 React + Vite 页面和API调用
-backend/src/main/java/    Spring Boot BCE + Repository
-backend/src/test/java/    JUnit + Spring MVC + 集成测试
-.github/workflows/        CI 与容器镜像交付流程
-frontend/nginx.conf          Docker前端反向代理
-compose.yaml              Docker本地一键运行
-scripts/                  Mac/Windows环境检查脚本
-docs/                     组员协作、设计、提交清单
+```text
+.github/workflows/       Continuous integration and container delivery workflows
+backend/                 Spring Boot application, persistence and backend tests
+  src/main/java/         Boundary, controller, entity and repository classes
+  src/main/resources/    Application and environment configuration
+  src/test/java/         Backend test sources
+frontend/                React application, Vite configuration and frontend tests
+docs/                    Architecture, API contracts, team and project documents
+scripts/                 Environment and helper scripts
+compose.yaml             Docker Compose configuration
+README.md                Project setup and overview
 ```
 
-> **验证状态：** 此ZIP已做本地静态文件和结构检查；当前生成环境无法访问外部依赖仓库，也没有Maven可执行文件，因此未在这里完成`mvn test`或`npm run build`。请在你们联网的Mac/Windows电脑按以上步骤运行并记录实际结果。
+## 8. Development and Deployment Notes
+
+- H2 and Hibernate `ddl-auto: update` are used for coursework development and demonstration. A production system would require appropriate database migrations, backups, security review, and deployment configuration.
+- Do not commit generated folders such as `backend/target/` or `frontend/node_modules/`.
+- Application ports **3000**, **5173**, and **8080** must be available unless their configurations are changed.
+- For detailed design, user stories, test evidence, Scrum records, and discussion of ethical/data-driven development, refer to the final project report and the documents in `docs/`.
